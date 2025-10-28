@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Quick Search</title>
+    <script>
+      // Define patterns first for immediate availability
+      const PATTERNS = [
+        { pattern: /^gh(?:\s+)?(.*)/, url: "https://github.com/search?q=$1" },
+        {
+          pattern: /^npm(?:\s+)?(.*)/,
+          url: "https://www.npmjs.com/search?q=$1",
+        },
+        {
+          pattern: /^mdn(?:\s+)?(.*)/,
+          url: "https://developer.mozilla.org/search?q=$1",
+        },
+      ];
+
+      // Execute search immediately
+      (function () {
+        const searchParam = new URLSearchParams(window.location.search).get(
+          "q"
+        );
+        if (searchParam) {
+          for (const { pattern, url } of PATTERNS) {
+            const match = searchParam.match(pattern);
+            if (match) {
+              window.location.href = url.replace(
+                "$1",
+                encodeURIComponent(match[1] || "")
+              );
+              return;
+            }
+          }
+        }
+      })();
+    </script>
+    <style>
+      #patterns {
+        padding: 5rem 2rem;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      table {
+        border-collapse: collapse;
+        max-width: 50rem;
+        margin: auto;
+        width: 100%;
+      }
+      td,
+      th {
+        border: 1px solid #ddd;
+        padding: 8px;
+      }
+      tr:nth-child(even) {
+        background-color: #f2f2f2;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="patterns"></div>
+    <script>
+      // Only execute if we haven't redirected
+      const table = document.createElement("table");
+      table.innerHTML = `
+            <tr>
+                <th>Pattern</th>
+                <th>URL Template</th>
+            </tr>
+            ${PATTERNS.map(
+              ({ pattern, url }) => `
+                <tr>
+                    <td>${pattern.toString()}</td>
+                    <td>${url}</td>
+                </tr>
+            `
+            ).join("")}
+        `;
+      document.getElementById("patterns").appendChild(table);
+    </script>
+  </body>
+</html>
